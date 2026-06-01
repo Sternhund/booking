@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXUS — Booking</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --accent: #00e5ff;
+    --accent2: #0099b8;
+    --bg: #080d12;
+    --surface: #0e1620;
+    --surface2: #131e2b;
+    --border: rgba(0,229,255,0.12);
+    --border-hover: rgba(0,229,255,0.35);
+    --text: #e2eef2;
+    --text-muted: #4e6e7a;
+    --glow: 0 0 16px rgba(0,229,255,0.25);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-weight: 300;
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 48px 20px 80px;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,229,255,0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,229,255,0.025) 1px, transparent 1px);
+    background-size: 48px 48px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .wrap {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 520px;
+  }
+
+  /* Header */
+  header {
+    text-align: center;
+    margin-bottom: 40px;
+  }
+
+  .logo {
+    font-family: 'Orbitron', monospace;
+    font-weight: 900;
+    font-size: 42px;
+    letter-spacing: 10px;
+    color: #fff;
+    text-shadow: 0 0 24px rgba(0,229,255,0.5);
+    line-height: 1;
+  }
+
+  .tagline {
+    font-size: 11px;
+    letter-spacing: 4px;
+    color: var(--text-muted);
+    margin-top: 10px;
+    font-family: 'Orbitron', monospace;
+    font-weight: 400;
+  }
+
+  .header-rule {
+    width: 120px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    margin: 20px auto 0;
+  }
+
+  /* Card */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 36px 32px;
+    position: relative;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  }
+
+  /* Config notice */
+  .config-notice {
+    background: rgba(0,229,255,0.05);
+    border: 1px solid rgba(0,229,255,0.2);
+    border-left: 3px solid var(--accent);
+    padding: 14px 16px;
+    margin-bottom: 28px;
+    font-size: 12px;
+    line-height: 1.7;
+    color: var(--text-muted);
+  }
+
+  .config-notice strong {
+    color: var(--accent);
+    font-weight: 500;
+    display: block;
+    margin-bottom: 4px;
+    letter-spacing: 1px;
+  }
+
+  .config-notice code {
+    background: rgba(0,0,0,0.4);
+    padding: 1px 6px;
+    font-size: 11px;
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+
+  /* Fields */
+  .field {
+    margin-bottom: 20px;
+  }
+
+  label {
+    display: block;
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--accent2);
+    margin-bottom: 8px;
+    font-family: 'Orbitron', monospace;
+    font-weight: 400;
+  }
+
+  input, textarea {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-weight: 300;
+    font-size: 14px;
+    padding: 11px 14px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  input:focus, textarea:focus {
+    border-color: var(--accent);
+    box-shadow: var(--glow);
+  }
+
+  input::placeholder, textarea::placeholder {
+    color: var(--text-muted);
+    font-size: 13px;
+  }
+
+  textarea {
+    resize: vertical;
+    min-height: 90px;
+    line-height: 1.6;
+  }
+
+  .field-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  @media (max-width: 480px) {
+    .field-row { grid-template-columns: 1fr; }
+    .card { padding: 24px 20px; }
+  }
+
+  /* Divider */
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 24px 0;
+  }
+
+  /* Time slots */
+  .slot-label {
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--accent2);
+    margin-bottom: 12px;
+    display: block;
+    font-family: 'Orbitron', monospace;
+    font-weight: 400;
+  }
+
+  .slots {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 7px;
+    margin-bottom: 6px;
+  }
+
+  .slot {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    font-family: 'Inter', monospace;
+    font-size: 12px;
+    font-weight: 400;
+    padding: 9px 4px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.15s;
+    letter-spacing: 0.5px;
+    position: relative;
+  }
+
+  .slot:hover:not(.taken) {
+    border-color: var(--border-hover);
+    color: var(--text);
+  }
+
+  .slot.selected {
+    border-color: var(--accent);
+    background: rgba(0,229,255,0.07);
+    color: var(--accent);
+    box-shadow: var(--glow);
+  }
+
+  .slot.taken {
+    opacity: 0.2;
+    cursor: not-allowed;
+    text-decoration: line-through;
+    font-size: 10px;
+  }
+
+  .slot.past {
+    opacity: 0.2;
+    cursor: not-allowed;
+    color: var(--text-muted);
+    pointer-events: none;
+  }
+
+  .err {
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: #ff4488;
+    margin-top: 6px;
+    display: none;
+    font-family: 'Orbitron', monospace;
+  }
+
+  .err.show { display: block; }
+
+  /* Submit */
+  .btn {
+    width: 100%;
+    background: transparent;
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-family: 'Orbitron', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 5px;
+    padding: 16px;
+    cursor: pointer;
+    transition: all 0.25s;
+    margin-top: 8px;
+  }
+
+  .btn:hover:not(:disabled) {
+    background: rgba(0,229,255,0.07);
+    box-shadow: var(--glow);
+    color: #fff;
+  }
+
+  .btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  /* Success */
+  .success {
+    display: none;
+    text-align: center;
+    padding: 48px 24px;
+  }
+
+  .success.show { display: block; }
+
+  .success-icon {
+    font-size: 40px;
+    color: var(--accent);
+    display: block;
+    margin-bottom: 20px;
+    text-shadow: var(--glow);
+  }
+
+  .success-label {
+    font-family: 'Orbitron', monospace;
+    font-size: 10px;
+    letter-spacing: 4px;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+  }
+
+  .success-code {
+    font-family: 'Orbitron', monospace;
+    font-size: 26px;
+    font-weight: 900;
+    color: var(--accent);
+    letter-spacing: 6px;
+    text-shadow: var(--glow);
+    margin-bottom: 28px;
+  }
+
+  .success-info {
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 2.2;
+  }
+
+  .success-info b {
+    color: var(--text);
+    font-weight: 400;
+  }
+
+  .btn-reset {
+    margin-top: 36px;
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    font-family: 'Orbitron', monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    padding: 11px 28px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-reset:hover {
+    border-color: var(--border-hover);
+    color: var(--accent);
+  }
+
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="logo">NEXUS</div>
+    <div class="tagline">BOOKING SYSTEM</div>
+    <div class="header-rule"></div>
+  </header>
+
+  <div class="card" id="formCard">
+    <div class="field-row">
+      <div class="field">
+        <label for="fname">NAME</label>
+        <input type="text" id="fname" placeholder="Your name">
+      </div>
+      <div class="field">
+        <label for="email">YOUR EMAIL</label>
+        <input type="email" id="email" placeholder="you@example.com">
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="date">DATE</label>
+      <input type="date" id="date">
+    </div>
+
+    <div class="divider"></div>
+
+    <span class="slot-label">TIME SLOT</span>
+    <div class="slots" id="slots">
+      <div class="slot taken">08:00</div>
+      <div class="slot" data-time="08:30">08:30</div>
+      <div class="slot" data-time="09:00">09:00</div>
+      <div class="slot taken">09:30</div>
+      <div class="slot" data-time="10:00">10:00</div>
+      <div class="slot" data-time="10:30">10:30</div>
+      <div class="slot taken">11:00</div>
+      <div class="slot" data-time="11:30">11:30</div>
+      <div class="slot" data-time="13:00">13:00</div>
+      <div class="slot taken">13:30</div>
+      <div class="slot" data-time="14:00">14:00</div>
+      <div class="slot" data-time="14:30">14:30</div>
+      <div class="slot" data-time="15:00">15:00</div>
+      <div class="slot taken">15:30</div>
+      <div class="slot" data-time="16:00">16:00</div>
+      <div class="slot" data-time="16:30">16:30</div>
+    </div>
+    <p class="err" id="slotErr">SELECT A TIME SLOT</p>
+
+    <div class="divider"></div>
+
+    <div class="field">
+      <label for="reason">REASON / NOTES</label>
+      <textarea id="reason" placeholder="Describe the reason for your booking..."></textarea>
+    </div>
+
+    <button class="btn" id="submitBtn" onclick="submitForm()">CONFIRM BOOKING</button>
+  </div>
+
+  <!-- Success -->
+  <div class="card success" id="successCard">
+    <span class="success-icon">✦</span>
+    <div class="success-label">BOOKING CONFIRMED</div>
+    <div class="success-code" id="confirmCode">NX-000000</div>
+    <div class="success-info" id="confirmInfo"></div>
+    <button class="btn-reset" onclick="resetForm()">◀ NEW BOOKING</button>
+  </div>
+
+</div>
+
+<script>
+  // ─── YOUR EMAIL ───────────────────────────────────────────────────────────
+  const NOTIFY_EMAIL = 'deine@email.de'; // <-- hier deine E-Mail eintragen
+  // ──────────────────────────────────────────────────────────────────────────
+
+  // Set min date
+  const todayStr = new Date().toISOString().split('T')[0];
+  document.getElementById('date').min = todayStr;
+
+  // Gray out past slots + 30min buffer (only on today)
+  function updatePastSlots() {
+    const dateVal = document.getElementById('date').value;
+    const now = new Date();
+    const cutoff = new Date(now.getTime() + 30 * 60 * 1000);
+
+    document.querySelectorAll('.slot:not(.taken)').forEach(s => {
+      const time = s.dataset.time;
+      if (!time) return;
+      const [h, m] = time.split(':').map(Number);
+      let past = false;
+      if (dateVal === todayStr) {
+        const slotTime = new Date();
+        slotTime.setHours(h, m, 0, 0);
+        past = slotTime <= cutoff;
+      }
+      if (past) {
+        s.classList.add('past');
+        if (selectedTime === time) selectedTime = null;
+      } else {
+        s.classList.remove('past');
+      }
+    });
+  }
+
+  document.getElementById('date').addEventListener('change', updatePastSlots);
+  setInterval(updatePastSlots, 60000);
+  updatePastSlots();
+
+  // Time slot selection
+  let selectedTime = null;
+  document.querySelectorAll('.slot:not(.taken)').forEach(s => {
+    s.addEventListener('click', () => {
+      if (s.classList.contains('past')) return;
+      document.querySelectorAll('.slot').forEach(x => x.classList.remove('selected'));
+      s.classList.add('selected');
+      selectedTime = s.dataset.time;
+      document.getElementById('slotErr').classList.remove('show');
+    });
+  });
+
+  function submitForm() {
+    const name   = document.getElementById('fname').value.trim();
+    const email  = document.getElementById('email').value.trim();
+    const date   = document.getElementById('date').value;
+    const reason = document.getElementById('reason').value.trim();
+
+    if (!name || !email || !date) {
+      alert('Please fill in all required fields.');
+      return;
+    }
+    if (!selectedTime) {
+      document.getElementById('slotErr').classList.add('show');
+      return;
+    }
+
+    const dateFormatted = new Date(date + 'T12:00:00').toLocaleDateString('de-DE', {
+      weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+    });
+
+    const code = 'NX-' + Math.random().toString(36).substr(2,6).toUpperCase();
+
+    // Open mailto to notify you
+    const subject = encodeURIComponent('Neue Buchung: ' + code);
+    const body = encodeURIComponent(
+      'Buchungs-Code: ' + code + '\n' +
+      'Name:   ' + name + '\n' +
+      'Email:  ' + email + '\n' +
+      'Datum:  ' + dateFormatted + '\n' +
+      'Zeit:   ' + selectedTime + ' Uhr\n' +
+      'Grund:  ' + (reason || '—')
+    );
+    window.location.href = 'mailto:' + NOTIFY_EMAIL + '?subject=' + subject + '&body=' + body;
+
+    // Show success screen
+    document.getElementById('confirmCode').textContent = code;
+    document.getElementById('confirmInfo').innerHTML =
+      `Name &nbsp;·&nbsp; <b>${name}</b><br>
+       Date &nbsp;·&nbsp; <b>${dateFormatted}</b><br>
+       Time &nbsp;·&nbsp; <b>${selectedTime} hrs</b><br>
+       Reason &nbsp;·&nbsp; <b>${reason || '—'}</b>`;
+
+    document.getElementById('formCard').style.display = 'none';
+    document.getElementById('successCard').classList.add('show');
+  }
+
+  function resetForm() {
+    document.getElementById('fname').value = '';
+    document.getElementById('email').value = '';
+    document.getElementById('date').value = '';
+    document.getElementById('reason').value = '';
+    document.querySelectorAll('.slot').forEach(s => s.classList.remove('selected'));
+    updatePastSlots();
+    selectedTime = null;
+    document.getElementById('submitBtn').disabled = false;
+    document.getElementById('sendingMsg').classList.remove('show');
+    document.getElementById('formCard').style.display = 'block';
+    document.getElementById('successCard').classList.remove('show');
+  }
+</script>
+</body>
+</html>
